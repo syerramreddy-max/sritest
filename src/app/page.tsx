@@ -205,7 +205,7 @@ export default function Home() {
 function stepSubtitle(step: number): string {
   switch (step) {
     case 0:
-      return "Select every area where you feel pain. Use “Flip to Back” for your back and spine.";
+      return "Select every area where you feel pain. Drag the 3D model to rotate — or switch to 2D — to reach your back and spine.";
     case 1:
       return "A few quick questions help us gauge urgency and route you correctly.";
     case 2:

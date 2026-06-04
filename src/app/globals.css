@@ -191,6 +191,67 @@ a {
   margin: 0 auto;
 }
 
+.view-toggle {
+  display: flex;
+  width: fit-content;
+  gap: 2px;
+  margin: 0 auto 14px;
+  background: #eef1f1;
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.view-toggle-btn {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 7px 20px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.view-toggle-btn.active {
+  background: #fff;
+  color: var(--brand-dark);
+  box-shadow: 0 1px 3px rgba(16, 40, 44, 0.12);
+}
+
+.panel > .view-toggle {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.body3d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.body3d-canvas {
+  width: 100%;
+  max-width: 420px;
+  height: 480px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #eef1f2 70%, #e7eaeb 100%);
+  border: 1px solid var(--line);
+  touch-action: none;
+  overflow: hidden;
+}
+
+.body3d-loading {
+  width: 100%;
+  max-width: 420px;
+  height: 480px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: #eef1f2;
+  border-radius: 18px;
+}
+
 .bodymap {
   display: flex;
   flex-direction: column;
