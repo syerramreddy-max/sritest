@@ -1,134 +1,215 @@
-// Shared domain types for FastTrackOrtho.
+// SteerProcedure — core domain types
+// AI-Native GI Orchestration Suite, built on the Steer Health platform.
 
-export type BodyView = "front" | "back";
+export type AnesthesiaType = "None" | "Topical" | "Local" | "MAC" | "Propofol" | "General";
 
-export type Side = "left" | "right" | "center";
+export type RoomClass =
+  | "Standard Endo"
+  | "Fluoro Room"
+  | "EUS Room"
+  | "Minor Procedure"
+  | "Prep Room"
+  | "IR/Minor";
 
-/** Stable identifier for an ortho/spine body region. */
-export type RegionId =
-  | "neck"
-  | "shoulder"
-  | "upper-arm"
-  | "elbow"
-  | "forearm"
-  | "wrist-hand"
-  | "upper-back"
-  | "lower-back"
-  | "hip"
-  | "thigh"
-  | "knee"
-  | "lower-leg"
-  | "ankle-foot";
+export type ScopeType =
+  | "Colonoscope"
+  | "Gastroscope"
+  | "Duodenoscope"
+  | "Echoendoscope"
+  | "Sigmoidoscope"
+  | "Capsule"
+  | "Anoscope"
+  | "Ultrasound Probe";
 
-/** Clinical category used to route a region to the right kind of specialist. */
-export type CareCategory = "spine" | "upper-extremity" | "lower-extremity" | "foot-ankle";
+export type PrepProtocolKind =
+  | "Full Bowel Prep"
+  | "Modified Bowel Prep"
+  | "Enema Prep"
+  | "NPO only"
+  | "None";
 
-export interface BodyRegion {
-  id: RegionId;
-  label: string;
-  category: CareCategory;
-  /** Views in which this region is selectable. */
-  views: BodyView[];
-}
-
-/** A single place the patient says it hurts. */
-export interface PainSelection {
-  region: RegionId;
-  side: Side;
-  view: BodyView;
-}
-
-export type Onset = "sudden-injury" | "gradual" | "unknown";
-
-export type Mechanism =
-  | "fall"
-  | "sports"
-  | "auto-accident"
-  | "lifting"
-  | "repetitive-use"
-  | "no-specific-injury"
-  | "other";
-
-export type DurationBucket = "today" | "this-week" | "weeks" | "months" | "chronic";
-
-/** Red-flag symptoms that can escalate triage urgency. */
-export type RedFlag =
-  | "bladder-bowel-loss"
-  | "saddle-numbness"
-  | "progressive-weakness"
-  | "numbness-tingling"
-  | "unable-to-bear-weight"
-  | "visible-deformity"
-  | "open-wound-bone"
-  | "fever-with-pain"
-  | "severe-night-pain"
-  | "recent-cancer-history";
-
-export interface InjuryDetails {
-  onset: Onset;
-  mechanism: Mechanism;
-  duration: DurationBucket;
-  /** Pain on a 0-10 scale. */
-  painLevel: number;
-  redFlags: RedFlag[];
-  notes?: string;
-}
-
-export interface PatientInfo {
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string; // ISO yyyy-mm-dd
-  email?: string;
-  zipCode: string;
-  mobile: string; // E.164-ish, validated client side
-}
-
-export interface IntakeSubmission {
-  pain: PainSelection[];
-  injury: InjuryDetails;
-  patient: PatientInfo;
-  mobileVerified: boolean;
-}
-
-export type TriageLevel = "emergent" | "urgent" | "semi-urgent" | "routine" | "self-care";
-
-export interface TriageResult {
-  level: TriageLevel;
-  /** Human-readable headline for the patient. */
-  headline: string;
-  /** Why this level was assigned (clinician + patient facing). */
-  rationale: string[];
-  /** Recommended action copy. */
-  recommendedAction: string;
-  /** Care category that best fits the primary complaint. */
-  primaryCategory: CareCategory;
-  /** Specific specialty to route to within the category. */
-  recommendedSpecialty: string;
-  /** Suggested appointment window in hours (max). null for emergent (ER now). */
-  targetWindowHours: number | null;
-  /** Flags that fired, for auditing. */
-  firedRedFlags: RedFlag[];
-}
-
-export interface Provider {
+export interface ProcedureDefinition {
   id: string;
   name: string;
-  credentials: string; // e.g. "MD", "DO"
-  specialty: string;
-  subSpecialties: string[];
-  category: CareCategory;
-  clinicName: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  distanceMiles?: number;
-  nextAvailable?: string; // ISO datetime
-  acceptingNewPatients: boolean;
-  photoUrl?: string;
+  defaultDurationMin: number;
+  minDurationMin: number;
+  maxDurationMin: number;
+  anesthesia: AnesthesiaType[];
+  scopeTypes: ScopeType[];
+  roomClass: RoomClass;
+  fallbackRoomClass?: RoomClass;
+  prepProtocol: PrepProtocolKind;
+  turnoverMin: number;
+  reprocessingMin: number;
+  nursingRatio: string; // e.g. "1:1"
+  requiredCerts: string[];
+  accessories: string[];
+  labPanel: string[];
+  clearances: string[];
+  cptCodes: string[];
+  priorAuthTrigger: boolean;
+  riskFlags: string[];
+  colorToken: string; // CSS var for the schedule block
 }
 
-export interface MatchResult {
-  providers: Provider[];
-  /** Where the match came from: live Steer backend or local mock. */
-  source: "steer-api" | "mock";
+// ---- Resources ---------------------------------------------------------------
+
+export type ScopeStatus =
+  | "Clean"
+  | "In Use"
+  | "Dirty"
+  | "In Reprocessing"
+  | "In Repair";
+
+export interface Scope {
+  id: string;
+  serial: string;
+  type: ScopeType;
+  manufacturer: string;
+  model: string;
+  status: ScopeStatus;
+  location: string;
+  lastReprocessed?: string; // ISO
+  reprocessTech?: string;
+  aerUnit?: string;
+  cycleNumber?: number;
+  nextMaintenance: string; // ISO date
+  totalProcedures: number;
+  lastUse?: { procedure: string; date: string; provider: string };
+  reprocessingEtaMin?: number; // when In Reprocessing
+  repairEta?: string; // ISO date when In Repair
+  damageHistory: { date: string; description: string; outcome: string }[];
+  societyCompliant: boolean;
+}
+
+export interface Room {
+  id: string;
+  name: string;
+  roomClass: RoomClass;
+  installedEquipment: string[];
+  operatingHours: { start: string; end: string }; // "07:00"
+  maintenanceWindows?: { start: string; end: string; note: string }[];
+}
+
+export interface AnesthesiaProvider {
+  id: string;
+  name: string;
+  credential: string; // MD / CRNA
+  concurrentLimit: number;
+  shift: { start: string; end: string };
+  blocks?: string[]; // reserved blocks
+}
+
+export interface Nurse {
+  id: string;
+  name: string;
+  certs: string[];
+  shift: { start: string; end: string };
+  concurrentLimit: number;
+}
+
+// ---- Gates -------------------------------------------------------------------
+
+export type GateState = "locked" | "pending" | "passed" | "blocked";
+
+export type GateKey =
+  | "prep"
+  | "labs"
+  | "npo"
+  | "auth"
+  | "resources"
+  | "anesthesia";
+
+export interface Gate {
+  key: GateKey;
+  label: string;
+  state: GateState;
+  status: string; // human status, e.g. "Acknowledged"
+  detail: string; // one-line explanation w/ the fix
+  timestamps?: { label: string; value: string }[];
+  channel?: string;
+}
+
+// ---- Bookings ----------------------------------------------------------------
+
+export type BookingStatus = "Draft" | "Pending" | "Confirmed" | "Waitlisted" | "Hold" | "Cancelled";
+
+export type RiskLevel = "Low" | "Medium" | "High";
+
+export interface Patient {
+  id: string;
+  name: string;
+  dob: string;
+  mrn: string;
+  phone: string;
+  language: string;
+  insurer: string;
+  plan: string;
+  problems: string[];
+  meds: string[];
+  allergies: string[];
+}
+
+export interface CommEvent {
+  id: string;
+  at: string; // ISO
+  channel: "SMS" | "Email" | "Voice" | "Portal";
+  direction: "out" | "in";
+  label: string;
+  body: string;
+  status: "delivered" | "opened" | "replied" | "failed" | "queued";
+}
+
+export interface Booking {
+  id: string;
+  patient: Patient;
+  procedureId: string;
+  provider: string;
+  date: string; // ISO date "2026-06-24"
+  start: string; // "09:00"
+  durationMin: number;
+  status: BookingStatus;
+  roomId?: string;
+  scopeId?: string;
+  anesthesiaId?: string;
+  nurseIds: string[];
+  gates: Gate[];
+  cancellationRisk: { level: RiskLevel; confidence: number; reason: string };
+  prepScore: number; // 0-100
+  comms: CommEvent[];
+  interventions: { at: string; by: string; outcome: string }[];
+  waitlistFor?: string; // requested time when waitlisted
+  createdAt: string;
+}
+
+// ---- Orchestration -----------------------------------------------------------
+
+export interface ResourceConflict {
+  resource: "Room" | "Scope" | "Anesthesia" | "Nursing";
+  blocked: boolean;
+  reason: string;
+  candidate?: string; // chosen resource id when available
+}
+
+export interface OrchestrationResult {
+  ok: boolean;
+  conflicts: ResourceConflict[];
+  reservation?: {
+    roomId: string;
+    scopeId: string;
+    anesthesiaId?: string;
+    nurseIds: string[];
+  };
+  nextAvailable?: { date: string; start: string; reason: string };
+}
+
+// ---- AI (Steer Studio) -------------------------------------------------------
+
+export interface SlotRecommendation {
+  date: string;
+  start: string;
+  roomId: string;
+  scopeId: string;
+  confidence: number;
+  reasoning: string[];
 }

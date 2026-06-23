@@ -1,104 +1,102 @@
-# FastTrackOrtho
+# SteerProcedure
 
-**Ortho & Spine injury intake and triage — by Steer Health.**
+**AI-Native GI Orchestration Suite — built on the Steer Health platform.**
 
-FastTrackOrtho is a patient-facing intake platform (inspired by tap-where-it-hurts
-injury reporting flows) purpose-built for **orthopedics and spine**. A patient
-points to where it hurts on a body map, answers a few structured questions, and
-the platform:
+> Every Scope. Every Room. Every Patient. Perfectly Orchestrated.
 
-1. **Triages** the complaint into an urgency level (emergent → self-care) using a
-   deterministic, auditable red-flag rules engine, and
-2. **Connects them to the right doctor** — routing to the correct ortho/spine
-   sub-specialty and matching in-network providers through the Steer backend.
+SteerProcedure is the definitive end-to-end GI procedure scheduling and
+orchestration engine, purpose-built for gastroenterology practices, hospital-based
+GI units, and multi-site endoscopy centers. It replaces fragmented manual
+workflows with a single AI-native system that thinks in **procedures, not
+appointments** — coordinating people, rooms, scopes, anesthesia, and compliance,
+and communicating with patients in real time.
 
-> ⚠️ FastTrackOrtho provides **care navigation, not a medical diagnosis**. The
-> triage engine is a routing aid that always surfaces its rationale for clinician
-> review. In an emergency, patients are told to call 911.
+This repository is a fully working **front-end prototype** (Next.js App Router +
+TypeScript) with an in-memory domain engine and mock data, so the entire product
+runs end-to-end with **no backend required**. The Steer/EHR/billing integration
+points are modeled as a clearly bounded layer ready to be wired to live services.
 
 ---
 
-## The flow
-
-| Step | Screen | What happens |
-|------|--------|--------------|
-| 1 | **Tap where it hurts** | Interactive front/back SVG body map with ortho/spine regions (cervical/thoracic/lumbar spine, shoulder, elbow, wrist/hand, hip, knee, ankle/foot). |
-| 2 | **Describe the injury** | Onset, mechanism, duration, 0–10 pain, and a **red-flag** symptom screen. |
-| 3 | **Tell us about yourself** | Name, DOB, ZIP (for provider proximity), email. |
-| 4 | **Verify mobile number** | OTP verification (mocked in demo; backend-driven in production). |
-| 5 | **Submit injury** | Server-side triage runs, the best-matched specialists are shown, and a referral is created. |
-
-## Triage engine
-
-`src/lib/triage.ts` is a pure, unit-tested function. Highlights:
-
-- **Emergent** red flags (cauda equina signs, open fracture) → "call 911 / ER now", no booking.
-- **Urgent** flags (progressive weakness, can't bear weight, deformity, auto-accident, severe pain) → 24–48h window.
-- Severity, mechanism, onset and duration each contribute, taking the **highest** urgency.
-- **Specialty routing** by body region + mechanism, e.g. spine + neuro deficit → *Spine Surgery / Neurosurgery*; sports knee → *Sports Medicine — Hip & Knee*.
-
-Run the tests:
-
-```bash
-npm test
-```
-
-## Connecting the Steer backend
-
-All backend integration goes through one boundary: **`src/lib/steerApi.ts`**
-(`SteerApiClient`). It exposes:
-
-- `matchProviders()` → `POST /v1/providers/match` — find the right doctor.
-- `schedule()` → `POST /v1/referrals` — create the referral/appointment.
-
-Configure with environment variables (see `.env.example`):
-
-```bash
-STEER_API_BASE_URL=https://api.steerhealth.io   # leave blank to use mock data
-STEER_API_KEY=...
-STEER_ORG_ID=...
-```
-
-When `STEER_API_BASE_URL` is **unset**, the client transparently uses the local
-mock provider directory (`src/lib/mockDoctors.ts`) so the entire flow works
-end-to-end with no backend. When set, it calls the live endpoints and **fails
-open** to mock data if the backend is unreachable (the response's `source` field
-reports which path was used). Adjust the request/response mapping in
-`SteerApiClient` once the real Steer API contract is confirmed.
-
-## API routes (Next.js, app router)
-
-| Route | Purpose |
-|-------|---------|
-| `POST /api/triage` | Classify an intake; returns urgency + recommended specialty. |
-| `POST /api/match` | Find matching providers for a triage result. |
-| `POST /api/submit` | Re-runs triage server-side (never trusts client) and creates the referral. |
-
-## Getting started
+## Run it
 
 ```bash
 npm install
-cp .env.example .env.local   # optional — only needed to hit a real backend
-npm run dev                  # http://localhost:3000
+npm run dev        # http://localhost:3000
 ```
 
-Other scripts: `npm run build`, `npm run typecheck`, `npm run lint`, `npm test`.
+Other scripts: `npm run build`, `npm run start`, `npm run typecheck`, `npm run lint`.
 
-## Project structure
+---
 
-```
-src/
-  app/
-    page.tsx                # 5-step wizard orchestrator
-    layout.tsx, globals.css # shell + Steer branding
-    api/{triage,match,submit}/route.ts
-  components/
-    BodyMap.tsx             # interactive front/back SVG body map
-    StepIndicator.tsx
-    steps/                  # one component per wizard step
-  lib/
-    triage.ts (+ .test.ts)  # triage rules engine
-    steerApi.ts             # Steer backend integration boundary
-    mockDoctors.ts          # local provider directory fallback
-    bodyRegions.ts, types.ts, validation.ts
-```
+## What's inside
+
+### The domain engine (`src/lib`)
+- **`procedures.ts`** — the Procedure Library: all 14 GI procedure types as
+  first-class definitions (duration, room/scope class, anesthesia, prep protocol,
+  turnover/reprocessing windows, nursing ratio, lab panel, CPT, prior-auth trigger,
+  risk flags).
+- **`engine.ts`** — the core logic:
+  - **Multi-resource orchestration engine** (`orchestrate`): evaluates room,
+    scope, anesthesia, and nursing constraints *in parallel* and either reserves
+    all four atomically or surfaces exactly what is blocked (with turnover and
+    reprocessing buffers, operating hours, maintenance windows, and concurrency
+    limits all enforced).
+  - **Pre-procedure gate system** (`initialGates`): the six readiness gates —
+    Prep, Labs & Clearances, NPO, Insurance Auth, Scope & Room, Anesthesia.
+  - **Steer Studio AI**: `suggestNextSlot` (next-available slot with reasoning)
+    and `scoreCancellationRisk` (same-day cancellation prediction).
+- **`resources.ts`** — rooms, scopes (with state machine), anesthesia providers, nurses.
+- **`mockData.ts`** — seed bookings, patients, and prep protocols.
+- **`store.tsx`** — a React context store that makes the whole app interactive:
+  confirming a booking runs the orchestration engine, reserves a scope (flipping
+  it to *In Use*), initializes gates, and triggers the comms cascade.
+
+### The screens (`src/app`)
+| Route | Screen |
+|-------|--------|
+| `/` | **Dashboard** — today at a glance, gate health, scope availability, Steer Studio highlights |
+| `/schedule` | **Schedule Board** — multi-room × time grid, color-coded blocks, gate dots, maintenance windows |
+| `/booking/new` | **New Booking** — 6-step wizard ending in a live atomic resource confirmation |
+| `/booking/[id]` | **Booking Detail** — gate rail, resource assignments, comms log, prep timeline, interventions |
+| `/waitlist` | **Waitlist Manager** — one-click promote with re-orchestration |
+| `/scopes` | **Scope Tracker** — live status grid + enforced state machine (Clean → In Use → Dirty → Reprocessing → Clean) |
+| `/rooms` `/anesthesia` `/nursing` | **Resource calendars** — utilization, concurrency, certification match |
+| `/prep` | **Prep Compliance Center** — bookings ranked by readiness, one-click nurse actions |
+| `/gates` | **Pre-Procedure Gates** — 7-day gate health matrix |
+| `/communications` | **Patient Comms** — per-booking log + the full touchpoint timeline |
+| `/risk` | **Cancellation Risk Monitor** — Steer Studio risk ranking + interventions |
+| `/analytics` | **Utilization Analytics** — success metrics + trend charts |
+| `/recommendations` | **AI Recommendations** — Steer Studio cards with reasoning, confidence, and feedback |
+| `/procedures` | **Procedure Library** — full definitions, expand rows, *Simulate Booking* |
+| `/protocols` | **Protocol Manager** — prep protocol editor + patient preview |
+| `/settings` | **Integration Health** — EHR / billing / comms connection status |
+| `/team` | **Team & Roles** — RBAC role matrix |
+
+### Design language (`src/app/globals.css`)
+Strictly follows the Steer Health visual identity: navy sidebar, teal CTAs, the
+full status color system (green/amber/red/purple), Inter + JetBrains Mono,
+8px cards, three-state gate traffic lights, AI suggestion cards with the purple
+sparkle badge, zebra-striped tables, toasts, modals with spelled-out destructive
+confirmations, skeletons, and click-to-reveal PHI masking.
+
+---
+
+## Wiring to live services
+
+Everything backend-shaped lives behind the domain layer. To go live:
+
+1. Replace the seed data in `src/lib/mockData.ts` and `resources.ts` with reads
+   from your EHR (Epic / Cerner / athenahealth / Meditech / eCW via FHIR R4 / REST).
+2. Swap the in-memory mutations in `src/lib/store.tsx` for API calls (the action
+   signatures — `createBooking`, `confirmBooking`, `setScopeStatus`, etc. — are
+   the integration contract).
+3. Point the gate evaluators in `engine.ts` at real lab/auth/comms sources.
+
+The orchestration math, gate logic, and AI scoring are pure functions in
+`engine.ts` and stay unchanged.
+
+---
+
+*SteerProcedure is a Steer Health product — measurable outcomes, agentic
+intelligence, and zero tolerance for preventable operational failure.*

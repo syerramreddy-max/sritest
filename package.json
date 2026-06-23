@@ -1,32 +1,26 @@
 {
-  "name": "fasttrackortho",
+  "name": "steerprocedure",
   "version": "0.1.0",
   "private": true,
-  "description": "FastTrackOrtho — Ortho/Spine injury intake & triage platform for Steer Health",
+  "description": "SteerProcedure — AI-Native GI procedure scheduling & orchestration suite, built on the Steer Health platform.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@react-three/drei": "^9.122.0",
-    "@react-three/fiber": "^8.18.0",
     "next": "14.2.5",
     "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "three": "^0.161.0"
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
     "@types/node": "20.14.10",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
-    "@types/three": "^0.161.2",
     "eslint": "8.57.0",
     "eslint-config-next": "14.2.5",
-    "typescript": "5.5.3",
-    "vitest": "2.0.3"
+    "typescript": "5.5.3"
   }
 }
