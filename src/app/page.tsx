@@ -1,220 +1,149 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import StepIndicator from "@/components/StepIndicator";
-import PainLocationStep from "@/components/steps/PainLocationStep";
-import DescribeInjuryStep from "@/components/steps/DescribeInjuryStep";
-import AboutYouStep from "@/components/steps/AboutYouStep";
-import VerifyMobileStep from "@/components/steps/VerifyMobileStep";
-import ReviewSubmitStep from "@/components/steps/ReviewSubmitStep";
-import { isValidMobile } from "@/lib/validation";
-import type {
-  InjuryDetails,
-  IntakeSubmission,
-  PainSelection,
-  PatientInfo,
-  Provider,
-  TriageResult,
-} from "@/lib/types";
+import Link from "next/link";
+import PageHeader from "@/components/PageHeader";
+import { AiCard, GateDots, RiskBadge, StatusBadge } from "@/components/ui";
+import { useStore } from "@/lib/store";
+import { procedureName, getProcedure } from "@/lib/procedures";
+import { lowestGate, GATE_LABELS } from "@/lib/engine";
+import { roomName } from "@/lib/resources";
+import { IconPlus, IconScope, IconClock } from "@/components/icons";
 
-const STEPS = [
-  "Tap where it hurts",
-  "Describe the injury",
-  "Tell us about yourself",
-  "Verify your mobile number",
-  "Submit injury",
-];
-
-const EMPTY_INJURY: InjuryDetails = {
-  onset: "sudden-injury",
-  mechanism: "no-specific-injury",
-  duration: "this-week",
-  painLevel: 4,
-  redFlags: [],
-  notes: "",
-};
-
-const EMPTY_PATIENT: PatientInfo = {
-  firstName: "",
-  lastName: "",
-  dateOfBirth: "",
-  email: "",
-  zipCode: "",
-  mobile: "",
-};
-
-interface Done {
-  message: string;
-  provider: Provider;
-  triage: TriageResult;
-}
-
-export default function Home() {
-  const [step, setStep] = useState(0);
-  const [pain, setPain] = useState<PainSelection[]>([]);
-  const [injury, setInjury] = useState<InjuryDetails>(EMPTY_INJURY);
-  const [patient, setPatient] = useState<PatientInfo>(EMPTY_PATIENT);
-  const [mobileVerified, setMobileVerified] = useState(false);
-  const [showErrors, setShowErrors] = useState(false);
-  const [done, setDone] = useState<Done | null>(null);
-
-  const submission: IntakeSubmission = useMemo(
-    () => ({ pain, injury, patient, mobileVerified }),
-    [pain, injury, patient, mobileVerified],
-  );
-
-  const canContinue = useMemo(() => {
-    switch (step) {
-      case 0:
-        return pain.length > 0;
-      case 1:
-        return Boolean(injury.onset && injury.mechanism && injury.duration);
-      case 2:
-        return (
-          patient.firstName.trim() !== "" &&
-          patient.lastName.trim() !== "" &&
-          patient.dateOfBirth !== "" &&
-          /^\d{5}$/.test(patient.zipCode)
-        );
-      case 3:
-        return isValidMobile(patient.mobile) && mobileVerified;
-      default:
-        return true;
-    }
-  }, [step, pain, injury, patient, mobileVerified]);
-
-  function next() {
-    if (!canContinue) {
-      setShowErrors(true);
-      return;
-    }
-    setShowErrors(false);
-    setStep((s) => Math.min(s + 1, STEPS.length - 1));
-  }
-
-  function back() {
-    setShowErrors(false);
-    setStep((s) => Math.max(s - 1, 0));
-  }
-
-  function cancel() {
-    if (confirm("Cancel this submission? Your answers will be cleared.")) {
-      setPain([]);
-      setInjury(EMPTY_INJURY);
-      setPatient(EMPTY_PATIENT);
-      setMobileVerified(false);
-      setDone(null);
-      setStep(0);
-    }
-  }
-
-  if (done) {
-    return (
-      <main className="main">
-        <div className="panel">
-          <div className="success-box">
-            <div className="success-check">✓</div>
-            <h1>Your injury has been submitted</h1>
-            <p style={{ color: "var(--muted)" }}>{done.message}</p>
-            <div className="triage-banner triage-self-care" style={{ textAlign: "left", marginTop: 20 }}>
-              <p style={{ margin: 0 }}>
-                <strong>Matched specialist:</strong> {done.provider.name}, {done.provider.credentials} —{" "}
-                {done.provider.specialty}
-              </p>
-              <p style={{ margin: "6px 0 0" }}>
-                <strong>{done.provider.clinicName}</strong> · {done.provider.city}, {done.provider.state}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{ marginTop: 20 }}
-              onClick={() => {
-                setDone(null);
-                setStep(0);
-                setPain([]);
-                setInjury(EMPTY_INJURY);
-                setPatient(EMPTY_PATIENT);
-                setMobileVerified(false);
-              }}
-            >
-              Start a new submission
-            </button>
-          </div>
-        </div>
-        <p className="disclaimer">
-          FastTrackOrtho provides care navigation, not a medical diagnosis. In an emergency call 911.
-        </p>
-      </main>
-    );
-  }
+export default function Dashboard() {
+  const { bookings, scopes, today } = useStore();
+  const todays = bookings.filter((b) => b.date === today && b.status !== "Cancelled");
+  const confirmed = todays.filter((b) => b.status === "Confirmed");
+  const blocked = bookings.filter((b) => b.gates.some((g) => g.state === "blocked"));
+  const highRisk = bookings.filter((b) => b.cancellationRisk.level === "High");
+  const cleanScopes = scopes.filter((s) => s.status === "Clean");
 
   return (
-    <div className="layout">
-      <StepIndicator steps={STEPS} current={step} />
-      <main className="main">
-        <button type="button" className="cancel-link" onClick={cancel}>
-          Cancel submission ✕
-        </button>
-
-        <div className="step-head">
-          <h1>{STEPS[step]}</h1>
-          <p>{stepSubtitle(step)}</p>
+    <>
+      <PageHeader
+        breadcrumb="Scheduling"
+        title="Dashboard"
+        actions={
+          <Link href="/booking/new" className="btn btn-primary">
+            <IconPlus size={16} /> New Booking
+          </Link>
+        }
+      />
+      <div className="page-body">
+        <div className="grid grid-4 mb">
+          <div className="stat">
+            <div className="label">Today&apos;s Procedures</div>
+            <div className="value">{todays.length}</div>
+            <div className="sub good">{confirmed.length} confirmed &amp; orchestrated</div>
+          </div>
+          <div className="stat">
+            <div className="label">Clean Scopes Ready</div>
+            <div className="value">{cleanScopes.length}</div>
+            <div className="sub">{scopes.filter((s) => s.status === "In Reprocessing").length} in reprocessing</div>
+          </div>
+          <div className="stat">
+            <div className="label">Blocked Gates</div>
+            <div className="value" style={{ color: blocked.length ? "var(--steer-red)" : "var(--steer-green)" }}>
+              {blocked.length}
+            </div>
+            <div className={`sub ${blocked.length ? "bad" : "good"}`}>
+              {blocked.length ? "Require resolution before lock" : "All bookings clear"}
+            </div>
+          </div>
+          <div className="stat">
+            <div className="label">High Cancellation Risk</div>
+            <div className="value" style={{ color: highRisk.length ? "var(--steer-amber)" : "var(--steer-green)" }}>
+              {highRisk.length}
+            </div>
+            <div className={`sub ${highRisk.length ? "warn" : "good"}`}>Steer Studio prediction</div>
+          </div>
         </div>
 
-        {step === 0 && <PainLocationStep selections={pain} onChange={setPain} />}
-        {step === 1 && <DescribeInjuryStep value={injury} onChange={setInjury} />}
-        {step === 2 && <AboutYouStep value={patient} onChange={setPatient} showErrors={showErrors} />}
-        {step === 3 && (
-          <VerifyMobileStep
-            mobile={patient.mobile}
-            verified={mobileVerified}
-            onMobileChange={(m) => setPatient((p) => ({ ...p, mobile: m }))}
-            onVerifiedChange={setMobileVerified}
-          />
-        )}
-        {step === 4 && (
-          <ReviewSubmitStep
-            submission={submission}
-            onSubmitted={(message, provider, triage) => setDone({ message, provider, triage })}
-          />
-        )}
-
-        <p className="disclaimer">
-          FastTrackOrtho helps you reach the right ortho/spine specialist. It is not a diagnosis. If
-          this is a medical emergency, call 911.
-        </p>
-
-        {step < 4 && (
-          <div className="footer-bar">
-            {step > 0 && (
-              <button type="button" className="btn btn-outline" onClick={back}>
-                Back
-              </button>
-            )}
-            <button type="button" className="btn btn-primary" disabled={!canContinue} onClick={next}>
-              Continue
-            </button>
+        <div className="grid" style={{ gridTemplateColumns: "2fr 1fr" }}>
+          <div className="card">
+            <div className="card-head">
+              <h3>Today&apos;s Schedule</h3>
+              <Link href="/schedule" className="btn btn-sm btn-secondary">Open Board</Link>
+            </div>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Patient</th>
+                  <th>Procedure</th>
+                  <th>Room</th>
+                  <th>Gates</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {todays
+                  .sort((a, b) => a.start.localeCompare(b.start))
+                  .map((b) => (
+                    <tr key={b.id} onClick={() => (window.location.href = `/booking/${b.id}`)}>
+                      <td className="mono">{b.start}</td>
+                      <td>{b.patient.name}</td>
+                      <td>{procedureName(b.procedureId)}</td>
+                      <td>{roomName(b.roomId)}</td>
+                      <td><GateDots gates={b.gates} /></td>
+                      <td><StatusBadge status={b.status} /></td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
           </div>
-        )}
-      </main>
-    </div>
-  );
-}
 
-function stepSubtitle(step: number): string {
-  switch (step) {
-    case 0:
-      return "Select every area where you feel pain. Drag the 3D model to rotate — or switch to 2D — to reach your back and spine.";
-    case 1:
-      return "A few quick questions help us gauge urgency and route you correctly.";
-    case 2:
-      return "We use this to create your record and find specialists near you.";
-    case 3:
-      return "We verify your number so the care team can reach you.";
-    case 4:
-      return "Here's your triage result and the best-matched specialists.";
-    default:
-      return "";
-  }
+          <div>
+            <div className="section-title" style={{ marginTop: 0 }}>Steer Studio Highlights</div>
+            {highRisk.slice(0, 1).map((b) => (
+              <AiCard
+                key={b.id}
+                title={`${b.patient.name} — ${b.cancellationRisk.level} cancellation risk`}
+                confidence={b.cancellationRisk.confidence}
+                reasoning={[b.cancellationRisk.reason, "Recommend proactive Luna voice outreach today.", `Procedure: ${procedureName(b.procedureId)} on ${b.date}.`]}
+              >
+                <p style={{ fontSize: 13, margin: "6px 0 0" }}>{b.cancellationRisk.reason}</p>
+                <Link href={`/booking/${b.id}`} className="btn btn-sm btn-secondary" style={{ marginTop: 10 }}>
+                  Review booking
+                </Link>
+              </AiCard>
+            ))}
+            <div className="ai-card mt">
+              <span className="ai-badge"><IconScope size={13} /> Resource optimization</span>
+              <p style={{ fontSize: 13, margin: "8px 0 0" }}>
+                {cleanScopes.length} clean scopes are idle. A 25-min gap exists in Endo Suite 3 at 13:30 — backfill from the
+                waitlist to lift utilization.
+              </p>
+              <Link href="/waitlist" className="btn btn-sm btn-secondary" style={{ marginTop: 10 }}>
+                View waitlist
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="section-title">Gate Health Across Bookings</div>
+        <div className="grid grid-3">
+          {(["prep", "labs", "npo", "auth", "resources", "anesthesia"] as const).map((key) => {
+            const counts = bookings.reduce(
+              (acc, b) => {
+                const g = b.gates.find((x) => x.key === key)!;
+                acc[g.state] = (acc[g.state] ?? 0) + 1;
+                return acc;
+              },
+              {} as Record<string, number>,
+            );
+            return (
+              <div className="card card-pad" key={key}>
+                <div className="caps">{GATE_LABELS[key]}</div>
+                <div className="flex gap mt-sm wrap">
+                  <span className="badge badge-green">{counts.passed ?? 0} passed</span>
+                  <span className="badge badge-amber">{(counts.pending ?? 0) + (counts.locked ?? 0)} pending</span>
+                  <span className="badge badge-red">{counts.blocked ?? 0} blocked</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
 }
