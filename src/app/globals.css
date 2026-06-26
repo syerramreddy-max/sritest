@@ -726,36 +726,52 @@ a {
 }
 
 /* ============================================================
+   Steer Health brand theme (scoped to the public /network site)
+   ============================================================ */
+
+.steer-theme {
+  --brand: #2a3a86;
+  --brand-dark: #1c2a66;
+  --brand-light: #e9ecf8;
+  --ink: #14193a;
+}
+
+/* ============================================================
    Steer Health logo + site header (used on /network)
    ============================================================ */
 
 .steer-logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .steer-logo-mark {
   display: block;
-  border-radius: 10px;
   flex: 0 0 auto;
 }
 
+.steer-logo-img {
+  display: block;
+  width: auto;
+}
+
 .steer-logo-word {
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 24px;
+  letter-spacing: -0.01em;
   line-height: 1;
   white-space: nowrap;
 }
 
 .steer-logo-steer {
-  color: var(--brand-dark);
+  color: #1c2a66;
+  font-weight: 800;
 }
 
 .steer-logo-health {
-  color: var(--ink);
-  font-weight: 600;
+  color: #1c2a66;
+  font-weight: 300;
+  margin-left: 0.22em;
 }
 
 .steer-logo-light .steer-logo-steer,

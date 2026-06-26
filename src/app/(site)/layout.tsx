@@ -3,7 +3,7 @@ import SteerLogo from "@/components/SteerLogo";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div className="steer-theme">
       <header className="steer-header">
         <Link href="/network" className="steer-header-brand" aria-label="Steer Health">
           <SteerLogo />
@@ -19,6 +19,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         </nav>
       </header>
       {children}
-    </>
+    </div>
   );
 }

@@ -1,19 +1,32 @@
-// Steer Health logo — a self-contained SVG mark + wordmark so it scales crisply
-// at any size with no binary asset. The mark is a navigation arrow (you "steer"
-// patients to the right care); colors come from the app's brand tokens.
+// Steer Health logo — self-contained SVG (mark + wordmark) so it scales crisply
+// with no binary asset. Recreated to match the official brand: a navy spiral
+// mark and a "Steer Health" wordmark (Steer bold, Health light).
 //
-// variant="dark"  → for light backgrounds (white header/footer)
-// variant="light" → for dark backgrounds (the teal hero)
+// variant="dark"  → navy logo, for light backgrounds (white header/footer)
+// variant="light" → white logo, for dark backgrounds (the navy hero)
+//
+// To use the exact official artwork instead, drop the file at
+// public/steer-health-logo.svg and pass src to render it as an <img>.
+
+const NAVY = "#1c2a66";
 
 export default function SteerLogo({
   variant = "dark",
-  size = 32,
+  size = 34,
+  src,
 }: {
   variant?: "dark" | "light";
   size?: number;
+  src?: string;
 }) {
-  const tileFill = variant === "light" ? "#ffffff" : "url(#steerGrad)";
-  const arrowFill = variant === "light" ? "var(--brand-dark)" : "#ffffff";
+  if (src) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img className="steer-logo-img" src={src} alt="Steer Health" height={size} />
+    );
+  }
+
+  const stroke = variant === "light" ? "#ffffff" : NAVY;
 
   return (
     <span className={`steer-logo steer-logo-${variant}`}>
@@ -21,22 +34,30 @@ export default function SteerLogo({
         className="steer-logo-mark"
         width={size}
         height={size}
-        viewBox="0 0 36 36"
+        viewBox="0 0 48 48"
+        fill="none"
         role="img"
         aria-label="Steer Health"
       >
-        <defs>
-          <linearGradient id="steerGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#0e7c86" />
-            <stop offset="1" stopColor="#0a5d65" />
-          </linearGradient>
-        </defs>
-        <rect width="36" height="36" rx="10" fill={tileFill} />
-        {/* navigation / steer arrow */}
-        <path d="M18 8 L27 28 L18 23.2 L9 28 Z" fill={arrowFill} />
+        {/* outer broken ring */}
+        <path
+          d="M40 14.5 A18 18 0 1 0 33 39.6"
+          stroke={stroke}
+          strokeWidth="4.4"
+          strokeLinecap="round"
+        />
+        {/* inner broken ring, gap opposite the outer */}
+        <path
+          d="M16 36 A12 12 0 1 0 22 13"
+          stroke={stroke}
+          strokeWidth="4.4"
+          strokeLinecap="round"
+        />
+        {/* center dot */}
+        <circle cx="24" cy="24" r="3.4" fill={stroke} />
       </svg>
       <span className="steer-logo-word" aria-hidden>
-        <span className="steer-logo-steer">Steer</span>{" "}
+        <span className="steer-logo-steer">Steer</span>
         <span className="steer-logo-health">Health</span>
       </span>
     </span>
