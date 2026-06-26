@@ -726,6 +726,108 @@ a {
 }
 
 /* ============================================================
+   Steer Health logo + site header (used on /network)
+   ============================================================ */
+
+.steer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.steer-logo-mark {
+  display: block;
+  border-radius: 10px;
+  flex: 0 0 auto;
+}
+
+.steer-logo-word {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.steer-logo-steer {
+  color: var(--brand-dark);
+}
+
+.steer-logo-health {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.steer-logo-light .steer-logo-steer,
+.steer-logo-light .steer-logo-health {
+  color: #fff;
+}
+
+.steer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 28px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.steer-header-brand {
+  text-decoration: none;
+}
+
+.steer-header-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.steer-header-nav a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.steer-header-nav a:hover {
+  color: var(--brand-dark);
+}
+
+.steer-header-nav a.active {
+  color: var(--brand-dark);
+}
+
+.steer-header-nav a.btn {
+  color: #fff;
+}
+
+.steer-header-nav a.btn:hover {
+  color: #fff;
+}
+
+@media (max-width: 560px) {
+  .steer-header {
+    padding: 12px 18px;
+  }
+  .steer-header-nav {
+    gap: 14px;
+  }
+  .steer-header-nav a:not(.btn) {
+    display: none;
+  }
+}
+
+.pn-footer-brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+/* ============================================================
    Payer Network page (/network)
    ============================================================ */
 

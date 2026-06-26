@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PayerNetwork from "@/components/PayerNetwork";
+import SteerLogo from "@/components/SteerLogo";
 import {
   COVERAGE_TYPES,
   PAYERS,
@@ -120,6 +121,9 @@ export default function NetworkPage() {
       </section>
 
       <footer className="pn-footer">
+        <div className="pn-footer-brand">
+          <SteerLogo />
+        </div>
         <p>
           Payer IDs reflect commonly used clearinghouse IDs and may vary by submission channel.
           Confirm against each payer&apos;s current companion guide before production use.
