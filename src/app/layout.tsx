@@ -20,6 +20,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="fast">FastTrack</span>Ortho
             </span>
           </div>
+          <nav className="header-nav">
+            <a href="/network">Payer Network</a>
+          </nav>
           <span className="header-tag">by Steer Health · Ortho &amp; Spine</span>
         </header>
         {children}
