@@ -69,8 +69,24 @@ a {
   color: var(--accent);
 }
 
-.header-tag {
+.header-nav {
   margin-left: auto;
+  display: flex;
+  gap: 18px;
+}
+
+.header-nav a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-dark);
+  text-decoration: none;
+}
+
+.header-nav a:hover {
+  color: var(--brand);
+}
+
+.header-tag {
   font-size: 13px;
   color: var(--muted);
 }
@@ -707,4 +723,541 @@ a {
   font-size: 12px;
   color: var(--muted);
   text-align: center;
+}
+
+/* ============================================================
+   Steer Health brand theme (scoped to the public /network site)
+   ============================================================ */
+
+.steer-theme {
+  --brand: #2a3a86;
+  --brand-dark: #1c2a66;
+  --brand-light: #e9ecf8;
+  --ink: #14193a;
+}
+
+/* ============================================================
+   Steer Health logo + site header (used on /network)
+   ============================================================ */
+
+.steer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.steer-logo-mark {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.steer-logo-img {
+  display: block;
+  width: auto;
+}
+
+.steer-logo-word {
+  font-size: 24px;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.steer-logo-steer {
+  color: #1c2a66;
+  font-weight: 800;
+}
+
+.steer-logo-health {
+  color: #1c2a66;
+  font-weight: 300;
+  margin-left: 0.22em;
+}
+
+.steer-logo-light .steer-logo-steer,
+.steer-logo-light .steer-logo-health {
+  color: #fff;
+}
+
+.steer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 28px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.steer-header-brand {
+  text-decoration: none;
+}
+
+.steer-header-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.steer-header-nav a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.steer-header-nav a:hover {
+  color: var(--brand-dark);
+}
+
+.steer-header-nav a.active {
+  color: var(--brand-dark);
+}
+
+.steer-header-nav a.btn {
+  color: #fff;
+}
+
+.steer-header-nav a.btn:hover {
+  color: #fff;
+}
+
+@media (max-width: 560px) {
+  .steer-header {
+    padding: 12px 18px;
+  }
+  .steer-header-nav {
+    gap: 14px;
+  }
+  .steer-header-nav a:not(.btn) {
+    display: none;
+  }
+}
+
+.pn-footer-brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+/* ============================================================
+   Payer Network page (/network)
+   ============================================================ */
+
+.pn-page {
+  min-height: calc(100vh - 67px);
+}
+
+.pn-hero {
+  background: linear-gradient(160deg, var(--brand-dark) 0%, var(--brand) 60%, #0c6a73 100%);
+  color: #fff;
+  padding: 64px 28px 56px;
+}
+
+.pn-hero-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.pn-eyebrow {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-light);
+  opacity: 0.9;
+  margin-bottom: 14px;
+}
+
+.pn-hero h1 {
+  font-size: 44px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px;
+  max-width: 16ch;
+}
+
+.pn-lede {
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 60ch;
+  margin: 0 0 36px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.pn-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 760px;
+}
+
+.pn-stat {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  backdrop-filter: blur(4px);
+}
+
+.pn-stat-num {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pn-stat-label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 2px;
+}
+
+@media (max-width: 720px) {
+  .pn-hero h1 {
+    font-size: 32px;
+  }
+  .pn-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.pn-transactions {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: 28px;
+}
+
+.pn-transactions-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 920px) {
+  .pn-transactions-inner {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .pn-transactions-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pn-tx-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #fff;
+}
+
+.pn-tx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.pn-tx-name {
+  font-weight: 700;
+  color: var(--brand-dark);
+  font-size: 15px;
+}
+
+.pn-tx-x12 {
+  font-size: 12px;
+  background: var(--brand-light);
+  color: var(--brand-dark);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.pn-tx-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.pn-body {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 28px 8px;
+}
+
+.pn-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+
+.pn-search {
+  position: relative;
+  flex: 1 1 320px;
+}
+
+.pn-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.pn-search input {
+  width: 100%;
+  padding: 13px 14px 13px 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 16px;
+  font-family: inherit;
+  background: #fff;
+}
+
+.pn-search input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-light);
+}
+
+.pn-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pn-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pn-filter select {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #fff;
+  color: var(--ink);
+  min-width: 160px;
+}
+
+.pn-filter select:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-light);
+}
+
+.pn-resultbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.pn-resultbar strong {
+  color: var(--ink);
+}
+
+.pn-clear {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.pn-tablewrap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.pn-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.pn-table thead th {
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: #f8fafa;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  white-space: nowrap;
+}
+
+.pn-table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.pn-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.pn-table tbody tr:hover {
+  background: #f8fbfb;
+}
+
+.pn-payer-name {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pn-payer-aka {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.pn-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  background: #eef1f1;
+  border-radius: 6px;
+  padding: 2px 8px;
+  color: var(--ink);
+}
+
+.pn-line {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: #eef1f1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pn-line-medical { background: var(--brand-light); color: var(--brand-dark); }
+.pn-line-dental { background: #e7eeff; color: #2a4bb0; }
+.pn-line-vision { background: #f0e9fb; color: #6b3fb3; }
+.pn-line-medicare { background: #e4f5ec; color: var(--ok); }
+.pn-line-medicaid { background: #fdf0e2; color: var(--warn); }
+
+.pn-cov {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pn-cov-dot {
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+.pn-cov-dot.on {
+  background: var(--brand-light);
+  color: var(--brand-dark);
+  border: 1px solid #cfe6e8;
+}
+
+.pn-cov-dot.off {
+  background: #f4f5f5;
+  color: #b6bfc2;
+  border: 1px solid var(--line);
+  text-decoration: line-through;
+}
+
+.pn-states {
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 220px;
+}
+
+.pn-empty {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 48px 24px;
+  text-align: center;
+  background: #fff;
+}
+
+.pn-empty p {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.pn-empty-sub {
+  font-weight: 400 !important;
+  color: var(--muted);
+  max-width: 46ch;
+  margin: 0 auto !important;
+}
+
+.pn-cta {
+  background: var(--brand-light);
+  margin-top: 36px;
+  padding: 48px 28px;
+}
+
+.pn-cta-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.pn-cta h2 {
+  font-size: 26px;
+  margin: 0 0 10px;
+  color: var(--brand-dark);
+}
+
+.pn-cta p {
+  color: var(--ink);
+  margin: 0 0 22px;
+  font-size: 16px;
+}
+
+.pn-cta .btn {
+  text-decoration: none;
+  display: inline-block;
+}
+
+.pn-footer {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.pn-footer p {
+  margin: 0 0 6px;
 }
