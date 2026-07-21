@@ -1,3 +1,15 @@
+# Steer Health patient experiences
+
+This repository hosts two patient-facing Steer Health experiences:
+
+- **[Steer Health ClinTrials](#steer-health-clintrials--patient-activation)** — a
+  secure clinical-trial **patient activation** flow launched from an SMS/email
+  invitation (`/activate`).
+- **FastTrackOrtho** — ortho & spine injury intake and triage (`/`, documented
+  below).
+
+---
+
 # FastTrackOrtho
 
 **Ortho & Spine injury intake and triage — by Steer Health.**
@@ -102,3 +114,94 @@ src/
     mockDoctors.ts          # local provider directory fallback
     bodyRegions.ts, types.ts, validation.ts
 ```
+
+---
+
+# Steer Health ClinTrials — patient activation
+
+A beautiful, secure way to notify patients that they may be eligible for a
+clinical research program and — once they prove who they are — show them the
+**benefits** of joining.
+
+Most recipients arrive from a text or email on their phone, so the whole
+experience is **mobile-first** and single-column, with its own branding
+(separate from FastTrackOrtho).
+
+## The flow
+
+| Step | Screen | What happens |
+|------|--------|--------------|
+| 1 | **Invitation** | A warm, on-brand welcome confirming who the invite is for and what it's about. Trust signals (HIPAA, IRB, voluntary). **No health details shown yet.** |
+| 2 | **Secure verification** | Patient enters **date of birth + a 6-digit one-time passcode** (OTP). Both factors are checked **server-side** — the client never decides if verification passed. |
+| 3 | **Your program (benefits)** | After verification, the program benefits are revealed: dedicated care team, early access to treatment, no-cost study care, **compensation**, privacy, and advancing science — plus commitment, eligibility, and FAQs. |
+| — | **Response** | Low-pressure CTAs: *I'm interested* / *I have a question* / *Not right now*, recorded via the API. |
+
+Everything runs against built-in **demo data with a dummy verifier**. The demo
+OTP is `123456` and is surfaced on the verification screen so the flow is fully
+exercisable without an SMS gateway. In production these are replaced by the
+Steer identity + OTP services and the passcode is never sent to the browser.
+
+Try it:
+
+```bash
+npm run dev
+# then open:
+#   http://localhost:3000/activate            → the secure activation flow
+#   http://localhost:3000/activate/envelope   → preview the SMS + email envelopes
+```
+
+## The "envelope" — embeddable in SMS & email
+
+The invitation is designed to embed directly in the two channels patients
+actually use. Production-ready, copy-pasteable source lives in **`envelopes/`**:
+
+| File | Channel | Notes |
+|------|---------|-------|
+| `envelopes/clintrial-invite.email.html` | Email | Self-contained table layout + inline styles (renders in Gmail/Outlook/Apple Mail). Merge fields like `{{FIRST_NAME}}`, `{{ACTIVATION_URL}}`. |
+| `envelopes/clintrial-invite.sms.txt` | SMS | Single-segment copy variants with a `{{ACTIVATION_URL}}` link and `STOP` opt-out (TCPA). |
+
+Both link to `/activate?t=<token>`. The SMS/email themselves carry **no PHI** —
+all program details sit behind identity verification. `/activate/envelope`
+renders both exactly as a recipient would see them.
+
+## Security posture (demo)
+
+- **Verification is server-side only** (`POST /api/clintrials/verify`). The
+  client collects DOB + OTP and advances **only** on a `200` — a `401` reveals
+  nothing about the program.
+- **No PHI in the envelope.** The SMS/email reveal nothing sensitive; the link
+  gates everything.
+- **Adult check** and passcode-format validation live in one auditable
+  choke-point (`verifyRecipient` in `src/lib/clinTrial.ts`) that a real Steer
+  identity/OTP service drops into.
+
+## API routes
+
+| Route | Purpose |
+|-------|---------|
+| `POST /api/clintrials/verify` | Verify DOB + OTP against the token; returns the program payload only on success. |
+| `POST /api/clintrials/interest` | Record the recipient's response (interested / question / declined). |
+
+## ClinTrials project structure
+
+```
+envelopes/
+  clintrial-invite.email.html   # embeddable HTML email
+  clintrial-invite.sms.txt      # SMS copy variants
+src/
+  app/
+    activate/
+      page.tsx                  # flow orchestrator (invite → verify → benefits)
+      layout.tsx                # ClinTrials shell (no ortho header)
+      InviteScreen.tsx
+      VerifyScreen.tsx          # DOB + OTP, posts to the verify API
+      BenefitsScreen.tsx        # the reward screen
+      activate.module.css       # scoped, mobile-first styling
+      envelope/page.tsx         # live SMS + email preview
+    api/clintrials/{verify,interest}/route.ts
+  lib/
+    clinTrial.ts (+ .test.ts)   # program data, recipient, dummy verifier
+```
+
+> The ortho app is unchanged; it now lives under the `(ortho)` route group so
+> the ClinTrials activation gets its own clean layout while still serving `/`.
