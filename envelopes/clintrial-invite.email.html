@@ -1,0 +1,111 @@
+<!--
+  Steer Health ClinTrials — invitation "envelope" for EMAIL.
+
+  This block is self-contained (table layout + inline styles) so it renders in
+  Gmail, Outlook, Apple Mail, and most ESPs. Paste the contents of <body> into
+  your campaign tool, or send the whole file as an HTML email.
+
+  Merge fields to replace before sending:
+    {{FIRST_NAME}}        recipient's first name        e.g. Alex
+    {{PROGRAM_NAME}}      study name                    e.g. The THRIVE Study
+    {{CONDITION}}         condition/area                e.g. Type 2 Diabetes
+    {{COMPENSATION}}      stipend summary               e.g. Up to $1,200
+    {{ACTIVATION_URL}}    secure link w/ token          e.g. https://app.steerhealth.io/activate?t=XXXX
+    {{SITE_NAME}}         sponsoring site               e.g. Steer Health Research Network
+    {{UNSUBSCRIBE_URL}}   one-click opt-out link
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>You've been matched to a research program</title>
+  </head>
+  <body style="margin:0; padding:0; background:#eef4f5;">
+    <!-- Preheader (hidden preview text) -->
+    <div style="display:none; max-height:0; overflow:hidden; opacity:0; color:#eef4f5; font-size:1px; line-height:1px;">
+      A clinical research program may be a fit for you — verify securely to see the details.
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4f5;">
+      <tr>
+        <td align="center" style="padding:28px 14px;">
+          <!-- Card -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+            style="max-width:480px; width:100%; background:#ffffff; border-radius:18px; overflow:hidden; border:1px solid #e4eaeb; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+
+            <!-- Brand bar -->
+            <tr>
+              <td style="padding:16px 24px; border-bottom:1px solid #eef2f3;">
+                <span style="font-size:16px; font-weight:800; color:#084249; letter-spacing:-0.02em;">✚ Steer Health</span>
+                <span style="float:right; font-size:12px; font-weight:600; color:#5f727a; background:#f2f8f8; border:1px solid #e4eaeb; padding:4px 10px; border-radius:999px;">ClinTrials</span>
+              </td>
+            </tr>
+
+            <!-- Hero -->
+            <tr>
+              <td style="padding:30px 26px 24px; background:linear-gradient(135deg,#0a5d65,#084249);">
+                <span style="display:inline-block; font-size:12px; font-weight:700; color:#ffffff; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); padding:5px 11px; border-radius:999px;">🔬 Research invitation</span>
+                <p style="margin:16px 0 4px; font-size:13px; color:#d7e7e8;">Hi {{FIRST_NAME}}, {{SITE_NAME}} sent you this</p>
+                <h1 style="margin:0 0 10px; font-size:25px; line-height:1.18; color:#ffffff; letter-spacing:-0.02em;">You've been matched to {{PROGRAM_NAME}}</h1>
+                <p style="margin:0; font-size:15px; line-height:1.5; color:#e6f0f0;">A {{CONDITION}} research program may be a fit for you. See the benefits after a quick, secure identity check.</p>
+              </td>
+            </tr>
+
+            <!-- Body -->
+            <tr>
+              <td style="padding:24px 26px 8px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="padding:6px 0; font-size:14.5px; color:#16232a;">💵 &nbsp;<strong>{{COMPENSATION}}</strong> for your time &amp; travel</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:6px 0; font-size:14.5px; color:#16232a;">🩺 &nbsp;No-cost study visits, tests &amp; medication</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:6px 0; font-size:14.5px; color:#16232a;">🔒 &nbsp;HIPAA-secured · IRB-approved · voluntary</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- CTA -->
+            <tr>
+              <td style="padding:18px 26px 6px;" align="center">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td align="center" bgcolor="#0e7c86" style="border-radius:999px;">
+                      <a href="{{ACTIVATION_URL}}" target="_blank"
+                        style="display:inline-block; padding:15px 34px; font-size:16px; font-weight:800; color:#ffffff; text-decoration:none; border-radius:999px; background:#0e7c86;">
+                        Verify &amp; view your program →
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding:10px 26px 24px;" align="center">
+                <p style="margin:0; font-size:12.5px; color:#5f727a; line-height:1.5;">
+                  This secure link is just for you. Participation is completely voluntary.
+                </p>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="padding:16px 26px; background:#f6f8f8; border-top:1px solid #eef2f3;">
+                <p style="margin:0; font-size:11px; color:#8a999e; line-height:1.5;">
+                  Powered by Steer Health ClinTrials. This message was sent to a patient who may be eligible for research. It is not medical advice.
+                  <a href="{{UNSUBSCRIBE_URL}}" style="color:#0e7c86;">Unsubscribe</a>.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

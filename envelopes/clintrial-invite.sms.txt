@@ -1,0 +1,30 @@
+Steer Health ClinTrials — invitation "envelope" for SMS.
+
+Keep each message under ~160 characters where possible so it sends as a single
+SMS segment. Replace the merge fields before sending:
+  {{FIRST_NAME}}      recipient's first name
+  {{PROGRAM_NAME}}    study name
+  {{ACTIVATION_URL}}  short, secure link with token (use a link shortener)
+
+────────────────────────────────────────────────────────────────────────
+PRIMARY (concise, 1 segment)
+────────────────────────────────────────────────────────────────────────
+Steer Health: Hi {{FIRST_NAME}}, you may qualify for {{PROGRAM_NAME}}. See your
+benefits (secure): {{ACTIVATION_URL}} Reply STOP to opt out.
+
+────────────────────────────────────────────────────────────────────────
+ALT (benefit-forward)
+────────────────────────────────────────────────────────────────────────
+{{FIRST_NAME}}, a research program matched to you may offer no-cost care +
+compensation. Verify securely to see details: {{ACTIVATION_URL}} STOP to opt out
+
+────────────────────────────────────────────────────────────────────────
+ALT (reminder / follow-up)
+────────────────────────────────────────────────────────────────────────
+Reminder from Steer Health: your {{PROGRAM_NAME}} invitation is still open.
+Tap to verify & view: {{ACTIVATION_URL}} Reply STOP to unsubscribe.
+
+Notes:
+- The link opens the secure activation app, which asks for date of birth + a
+  one-time passcode before revealing any program details (no PHI in the SMS).
+- Always include an opt-out (STOP) to stay TCPA-compliant.
