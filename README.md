@@ -1,104 +1,100 @@
-# FastTrackOrtho
+# SteerNotes V2.0
 
-**Ortho & Spine injury intake and triage — by Steer Health.**
+**Active Clinical Intelligence Platform — front-end MVP, by Steer Health.**
 
-FastTrackOrtho is a patient-facing intake platform (inspired by tap-where-it-hurts
-injury reporting flows) purpose-built for **orthopedics and spine**. A patient
-points to where it hurts on a body map, answers a few structured questions, and
-the platform:
+SteerNotes is transitioning from a passive AI scribe into a **proactive clinical
+workflow engine**. This repository is the front-end MVP: a responsive
+"Command Center" that turns an AI-generated encounter note into staged, reviewable
+clinical action — orders, billing, and decision support — all in one split screen.
 
-1. **Triages** the complaint into an urgency level (emergent → self-care) using a
-   deterministic, auditable red-flag rules engine, and
-2. **Connects them to the right doctor** — routing to the correct ortho/spine
-   sub-specialty and matching in-network providers through the Steer backend.
-
-> ⚠️ FastTrackOrtho provides **care navigation, not a medical diagnosis**. The
-> triage engine is a routing aid that always surfaces its rationale for clinician
-> review. In an emergency, patients are told to call 911.
+> ⚠️ **Safety posture (FDA SaMD).** SteerNotes only ever **stages orders as
+> unsigned DRAFTS**. There is no "sign" or "activate" action anywhere in the
+> product. A licensed clinician reviews and signs every order downstream in the
+> EHR. Every order-related UI element, toast, and payload states the `DRAFT`
+> status explicitly.
 
 ---
 
-## The flow
+## What it does
 
-| Step | Screen | What happens |
-|------|--------|--------------|
-| 1 | **Tap where it hurts** | Interactive front/back SVG body map with ortho/spine regions (cervical/thoracic/lumbar spine, shoulder, elbow, wrist/hand, hip, knee, ankle/foot). |
-| 2 | **Describe the injury** | Onset, mechanism, duration, 0–10 pain, and a **red-flag** symptom screen. |
-| 3 | **Tell us about yourself** | Name, DOB, ZIP (for provider proximity), email. |
-| 4 | **Verify mobile number** | OTP verification (mocked in demo; backend-driven in production). |
-| 5 | **Submit injury** | Server-side triage runs, the best-matched specialists are shown, and a referral is created. |
+- **Context-Aware documentation.** A care-setting selector (ER, Urgent Care,
+  Inpatient, Specialty) drives dynamic note tabs — e.g. Inpatient surfaces
+  _Admission H&P → Daily Progress → Discharge_.
+- **CPOE staging.** Extracted medications, labs, and referrals presented as a
+  checkbox list with a single **"Stage in EHR (Draft)"** action.
+- **Deterministic Level 2 billing.** A transparent, auditable 2-of-3 MDM rule
+  computes the E&M level and maps it to the CPT code for the active setting,
+  alongside ICD-10-CM codes, CPTs, and CDI nudges.
+- **Clinical Decision Support.** Care-gap alert cards (e.g. overdue USPSTF
+  colorectal screening) with 1-click "Stage Order" (Draft) resolution.
+- **Cross-linking.** Hovering an ICD-10 code or CDI nudge highlights the exact
+  span of the note that justifies it, and vice-versa.
 
-## Triage engine
+## Command Center layout
 
-`src/lib/triage.ts` is a pure, unit-tested function. Highlights:
+| Region | Content |
+| --- | --- |
+| **Top header** | Patient banner (Jane Doe, 65yo F, MRN 89012-XYZ) + care-setting selector + live MDM risk. |
+| **Left pane (~60%)** | AI clinical note in a clean reading surface with context-aware tabs and interactive highlights. |
+| **Right pane (~40%)** | Action Center accordion: Pending Orders (CPOE), Level 2 Biller, CDS Alerts. |
 
-- **Emergent** red flags (cauda equina signs, open fracture) → "call 911 / ER now", no booking.
-- **Urgent** flags (progressive weakness, can't bear weight, deformity, auto-accident, severe pain) → 24–48h window.
-- Severity, mechanism, onset and duration each contribute, taking the **highest** urgency.
-- **Specialty routing** by body region + mechanism, e.g. spine + neuro deficit → *Spine Surgery / Neurosurgery*; sports knee → *Sports Medicine — Hip & Knee*.
+## Tech stack
 
-Run the tests:
-
-```bash
-npm test
-```
-
-## Connecting the Steer backend
-
-All backend integration goes through one boundary: **`src/lib/steerApi.ts`**
-(`SteerApiClient`). It exposes:
-
-- `matchProviders()` → `POST /v1/providers/match` — find the right doctor.
-- `schedule()` → `POST /v1/referrals` — create the referral/appointment.
-
-Configure with environment variables (see `.env.example`):
-
-```bash
-STEER_API_BASE_URL=https://api.steerhealth.io   # leave blank to use mock data
-STEER_API_KEY=...
-STEER_ORG_ID=...
-```
-
-When `STEER_API_BASE_URL` is **unset**, the client transparently uses the local
-mock provider directory (`src/lib/mockDoctors.ts`) so the entire flow works
-end-to-end with no backend. When set, it calls the live endpoints and **fails
-open** to mock data if the backend is unreachable (the response's `source` field
-reports which path was used). Adjust the request/response mapping in
-`SteerApiClient` once the real Steer API contract is confirmed.
-
-## API routes (Next.js, app router)
-
-| Route | Purpose |
-|-------|---------|
-| `POST /api/triage` | Classify an intake; returns urgency + recommended specialty. |
-| `POST /api/match` | Find matching providers for a triage result. |
-| `POST /api/submit` | Re-runs triage server-side (never trusts client) and creates the referral. |
+- **Next.js 14** (App Router) · **React 18** · **TypeScript** (strict mode)
+- **Tailwind CSS** + **shadcn/ui** primitives (Radix UI under the hood)
+- **lucide-react** for clinical iconography
+- **Zustand** for the shared encounter state across the split screen
+- **sonner** for DRAFT-status toast notifications
 
 ## Getting started
 
 ```bash
 npm install
-cp .env.example .env.local   # optional — only needed to hit a real backend
-npm run dev                  # http://localhost:3000
+npm run dev      # http://localhost:3000
 ```
 
-Other scripts: `npm run build`, `npm run typecheck`, `npm run lint`, `npm test`.
+No environment variables are required — the app runs against the built-in mock
+encounter in `src/lib/mockData.ts`. See `.env.example` for optional backend
+wiring placeholders.
+
+```bash
+npm run build       # production build
+npm run typecheck   # tsc --noEmit (strict)
+npm run lint        # next lint
+```
 
 ## Project structure
 
 ```
 src/
   app/
-    page.tsx                # 5-step wizard orchestrator
-    layout.tsx, globals.css # shell + Steer branding
-    api/{triage,match,submit}/route.ts
+    layout.tsx              # Root layout, Toaster + TooltipProvider
+    page.tsx                # Command Center split-screen composition
+    globals.css             # Tailwind + shadcn theme tokens + clinical palette
   components/
-    BodyMap.tsx             # interactive front/back SVG body map
-    StepIndicator.tsx
-    steps/                  # one component per wizard step
+    PatientHeader.tsx       # Top banner + care-setting selector
+    ClinicalNotePane.tsx    # Left pane: context-aware note tabs
+    HighlightedNote.tsx     # Interactive, cross-linked note highlights
+    ActionCenter.tsx        # Right pane accordion shell
+    action-center/
+      PendingOrders.tsx     # CPOE checkbox list + Stage in EHR (Draft)
+      Level2Biller.tsx      # E&M code, ICD-10, CPT, CDI nudges
+      CdsAlerts.tsx         # Care-gap cards with 1-click Stage (Draft)
+      OrderStatusBadge.tsx  # DRAFT / Staged·Draft status pill
+    ui/                     # shadcn/ui primitives
   lib/
-    triage.ts (+ .test.ts)  # triage rules engine
-    steerApi.ts             # Steer backend integration boundary
-    mockDoctors.ts          # local provider directory fallback
-    bodyRegions.ts, types.ts, validation.ts
+    types.ts                # Domain interfaces (Encounter, CPOE, billing, CDS)
+    mockData.ts             # Seed encounter payload + setting metadata
+    billing.ts              # Deterministic 2-of-3 MDM E&M derivation
+    utils.ts                # cn() classname helper
+  store/
+    encounterStore.ts       # Zustand encounter state + staging actions
 ```
+
+## Deterministic billing
+
+`src/lib/billing.ts` implements the 2021 AMA MDM guideline: the overall E&M level
+is the level met by **at least two of three** complexity drivers (Problems, Data,
+Risk). The derived level maps to a setting-specific CPT family (ED, outpatient,
+initial hospital care), and the UI always shows the plain-language rationale so
+the result is auditable rather than a black box.

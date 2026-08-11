@@ -1,28 +1,25 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+
 export const metadata: Metadata = {
-  title: "FastTrackOrtho — Ortho & Spine Intake by Steer Health",
+  title: "SteerNotes V2.0 — Active Clinical Intelligence",
   description:
-    "Tell us where it hurts. FastTrackOrtho triages your ortho or spine injury and connects you to the right specialist.",
+    "SteerNotes V2.0 by Steer Health — a proactive clinical workflow engine with context-aware documentation, CPOE staging, deterministic Level 2 billing, and clinical decision support.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
-      <body>
-        <header className="app-header">
-          <div className="logo">
-            <span className="logo-mark" aria-hidden>
-              ⊹
-            </span>
-            <span>
-              <span className="fast">FastTrack</span>Ortho
-            </span>
-          </div>
-          <span className="header-tag">by Steer Health · Ortho &amp; Spine</span>
-        </header>
-        {children}
+      <body className="antialiased">
+        <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+        <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>
   );
